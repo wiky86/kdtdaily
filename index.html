@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>하루 7분 금융×데이터 | 빅데이터를 활용한 디지털금융 전문가 과정 – 유비온 디지털교육센터</title>
 <meta name="description" content="유비온 디지털교육센터 K-Digital Training 「빅데이터를 활용한 디지털금융 전문가 과정」 수강생을 위한 데일리 학습자료">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XBMEFR3ZY7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XBMEFR3ZY7', { send_page_view: false });
+  /* 글 완독(스크롤 75%) 이벤트 */
+  window.__gaArticle = null;
+  window.addEventListener('scroll', function(){
+    var a = window.__gaArticle;
+    if(!a || a.sent) return;
+    var h = document.documentElement.scrollHeight;
+    if(h > 0 && (window.scrollY + window.innerHeight) / h >= 0.75){
+      a.sent = true;
+      gtag('event', 'article_read_75', { item_id: a.slug, content_type: a.corner });
+    }
+  }, { passive: true });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -697,6 +716,10 @@ async function pageArticle(slug){
   const newer = idx > 0 ? list[idx-1] : null, older = idx >= 0 ? list[idx+1] : null;
   const isRead = readSet().has(slug);
   document.title = `${a.title} | 하루 7분 금융×데이터 – 유비온 디지털교육센터`;
+  window.__gaArticle = { slug: slug, corner: a.corner, sent: false };
+  if(window.gtag) gtag('event', 'article_open', {
+    item_id: slug, content_type: a.corner, publish_date: a.publish_date
+  });
 
   const quiz = Array.isArray(a.quiz) ? a.quiz : [];
   const sources = Array.isArray(a.sources) ? a.sources : [];
@@ -883,6 +906,12 @@ async function route(){
     else if(parts[0] === "jobs") await pageJobs();
     else $app.innerHTML = `<div class="empty"><strong>없는 페이지예요</strong><a href="#/">오늘의 글로 가기</a></div>`;
   }catch(e){ console.error(e); $app.innerHTML = errorBox(e); }
+  if(window.gtag) gtag('event', 'page_view', {
+    page_path: path || "/",
+    page_location: location.href,
+    page_title: document.title
+  });
+  if(!(parts[0] === "a" && parts[1])) window.__gaArticle = null;
 }
 window.addEventListener("hashchange", route);
 
